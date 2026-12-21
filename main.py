@@ -1,10 +1,7 @@
-"""Simple double-slit interference demo."""
-
 from physics.double_slit import compute_intensity_pattern
 
 
 def main() -> None:
-    """Run a small two-slit example and print intensity at each screen position."""
     slit_positions = [-5e-5, 5e-5]
     screen_distance = 1.0
     wavelength = 5e-7
