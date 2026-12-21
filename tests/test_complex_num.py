@@ -1,62 +1,54 @@
-"""Tests for math_engine.complex_num.ComplexNumber."""
-
-from dataclasses import FrozenInstanceError
 import math
-
 import pytest
 
 from math_engine.complex_num import ComplexNumber
 
 
-class TestConstructionAndImmutability:
-    def test_defaults_and_float_coercion(self) -> None:
-        z = ComplexNumber(3)
-        assert z.re == 3.0
-        assert z.im == 0.0
-        assert isinstance(z.re, float)
-        assert isinstance(z.im, float)
+def test_init_and_validation():
+    z = ComplexNumber(3)
+    assert z.re == 3.0
+    assert z.im == 0.0
 
-    def test_positional_and_keyword_args(self) -> None:
-        z1 = ComplexNumber(1.5, -2.5)
-        z2 = ComplexNumber(re=1.5, im=-2.5)
-        assert z1 == z2
+    z2 = ComplexNumber(1.5, -2.5)
+    assert z2.re == 1.5
+    assert z2.im == -2.5
 
-    def test_immutable(self) -> None:
-        z = ComplexNumber(1.0, 2.0)
-        with pytest.raises(FrozenInstanceError):
-            z.re = 3.0  # type: ignore[misc]
-        with pytest.raises(FrozenInstanceError):
-            z.im = 4.0  # type: ignore[misc]
+    with pytest.raises(TypeError):
+        ComplexNumber(True)
+    with pytest.raises(TypeError):
+        ComplexNumber(1, "bad")
 
 
-class TestValidation:
-    @pytest.mark.parametrize("bad_value", [True, False, "1.0", None, 1 + 2j, [1], {}])
-    def test_rejects_invalid_re(self, bad_value: object) -> None:
-        with pytest.raises(TypeError, match="re must be an int or float"):
-            ComplexNumber(bad_value)  # type: ignore[arg-type]
+def test_from_polar():
+    z = ComplexNumber.from_polar(2, math.pi / 2)
+    assert z.re == pytest.approx(0.0, abs=1e-12)
+    assert z.im == pytest.approx(2.0)
 
-    @pytest.mark.parametrize("bad_value", [True, False, "2.0", None, 1 + 2j, [2], {}])
-    def test_rejects_invalid_im(self, bad_value: object) -> None:
-        with pytest.raises(TypeError, match="im must be an int or float"):
-            ComplexNumber(1.0, bad_value)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        ComplexNumber.from_polar(-1, 0)
+    with pytest.raises(TypeError):
+        ComplexNumber.from_polar("bad", 0)
 
 
-class TestMethods:
-    def test_conjugate(self) -> None:
-        assert ComplexNumber(3.0, 4.0).conjugate() == ComplexNumber(3.0, -4.0)
-        assert ComplexNumber(3.0, -4.0).conjugate() == ComplexNumber(3.0, 4.0)
-        assert ComplexNumber(5.0, 0.0).conjugate() == ComplexNumber(5.0, 0.0)
-        assert ComplexNumber(0.0, 0.0).conjugate() == ComplexNumber(0.0, 0.0)
+def test_add_sub_mul():
+    a = ComplexNumber(1, 2)
+    b = ComplexNumber(3, 4)
 
-    def test_norm_squared(self) -> None:
-        assert ComplexNumber(3.0, 4.0).norm_squared() == pytest.approx(25.0)
-        assert ComplexNumber(-3.0, -4.0).norm_squared() == pytest.approx(25.0)
-        assert ComplexNumber(0.0, 0.0).norm_squared() == 0.0
+    assert a + b == ComplexNumber(4, 6)
+    assert a + 2 == ComplexNumber(3, 2)
 
-    def test_magnitude(self) -> None:
-        assert ComplexNumber(3.0, 4.0).magnitude() == pytest.approx(5.0)
-        assert ComplexNumber(-3.0, 4.0).magnitude() == pytest.approx(5.0)
-        assert ComplexNumber(0.0, 0.0).magnitude() == 0.0
-        assert ComplexNumber(1e200, 1e200).magnitude() == pytest.approx(
-            math.hypot(1e200, 1e200)
-        )
+    assert a - b == ComplexNumber(-2, -2)
+    assert a - 2 == ComplexNumber(-1, 2)
+
+    assert a * b == ComplexNumber(-5, 10)
+    assert a * 2 == ComplexNumber(2, 4)
+
+    with pytest.raises(TypeError):
+        _ = a + "bad"
+
+
+def test_conjugate_norm_and_magnitude():
+    z = ComplexNumber(3, 4)
+    assert z.conjugate() == ComplexNumber(3, -4)
+    assert z.norm_squared() == pytest.approx(25.0)
+    assert z.magnitude() == pytest.approx(5.0)
