@@ -1,6 +1,3 @@
-"""Basic pure-Python linear algebra helpers."""
-
-
 def dot_product(a, b):
     """Return the dot product of two non-empty equal-length vectors."""
     if not a or not b:
@@ -11,7 +8,6 @@ def dot_product(a, b):
     for x, y in zip(a[1:], b[1:]):
         total = total + x * y
     return total
-De ce e foarte ușor de î
 
 def mat_vec_mul(matrix, vector):
     """Multiply a non-empty rectangular matrix by a vector."""
